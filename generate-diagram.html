@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EKS Architecture Diagram</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: white;
+            font-family: Arial, sans-serif;
+        }
+        .diagram-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .mermaid {
+            background: white;
+            padding: 20px;
+        }
+        .instructions {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .button {
+            display: block;
+            width: 200px;
+            margin: 20px auto;
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>AWS EKS Architecture Diagram</h1>
+    <div class="instructions">
+        <h3>Instructions to Save as PNG:</h3>
+        <ol>
+            <li>Wait for the diagram to render below</li>
+            <li>Right-click on the diagram</li>
+            <li>Select "Save image as..." or "Copy image"</li>
+            <li>Save as PNG format</li>
+        </ol>
+        <p><strong>Alternative:</strong> Use browser's print function (Ctrl+P / Cmd+P) and save as PDF, then convert to PNG</p>
+        <p><strong>Or:</strong> Use a screenshot tool to capture the diagram</p>
+    </div>
+    <div class="diagram-container">
+        <div class="mermaid">
+graph TB
+    subgraph Internet["🌐 Internet"]
+    end
+
+    subgraph VPC["VPC: 10.0.0.0/16<br/>ap-south-1"]
+        subgraph AZ1["Availability Zone: ap-south-1a"]
+            subgraph PublicSubnet1["Public Subnet 1<br/>10.0.1.0/24"]
+                NAT1["NAT Gateway 1"]
+                IGW["Internet Gateway"]
+            end
+            subgraph PrivateSubnet1["Private Subnet 1<br/>10.0.11.0/24"]
+                EKSNode1["EKS Node Group 1<br/>(Worker Nodes)"]
+            end
+        end
+
+        subgraph AZ2["Availability Zone: ap-south-1b"]
+            subgraph PublicSubnet2["Public Subnet 2<br/>10.0.2.0/24"]
+                NAT2["NAT Gateway 2"]
+            end
+            subgraph PrivateSubnet2["Private Subnet 2<br/>10.0.12.0/24"]
+                EKSNode2["EKS Node Group 2<br/>(Worker Nodes)"]
+            end
+        end
+
+        subgraph AZ3["Availability Zone: ap-south-1c"]
+            subgraph PublicSubnet3["Public Subnet 3<br/>10.0.3.0/24"]
+                NAT3["NAT Gateway 3"]
+            end
+            subgraph PrivateSubnet3["Private Subnet 3<br/>10.0.13.0/24"]
+                EKSNode3["EKS Node Group 3<br/>(Worker Nodes)"]
+            end
+        end
+
+        subgraph ControlPlane["EKS Control Plane<br/>(AWS Managed)"]
+            EKSAPI["EKS API Server"]
+            ETCD["etcd"]
+            Scheduler["Scheduler"]
+        end
+
+        subgraph Security["Security Components"]
+            ALB["Application Load Balancer"]
+            SG1["Security Group: EKS Cluster"]
+            SG2["Security Group: Node Group"]
+            SG3["Security Group: ALB"]
+        end
+
+        subgraph IAM["IAM Roles & Policies"]
+            ClusterRole["EKS Cluster Role"]
+            NodeRole["EKS Node Role"]
+            ServiceRole["Service Account Roles"]
+        end
+    end
+
+    subgraph AWS["AWS Services"]
+        CloudWatch["CloudWatch Logs"]
+        S3["S3 Bucket<br/>(Terraform State)"]
+        Route53["Route53<br/>(Optional)"]
+    end
+
+    Internet --> IGW
+    IGW --> PublicSubnet1
+    IGW --> PublicSubnet2
+    IGW --> PublicSubnet3
+
+    NAT1 --> EKSNode1
+    NAT2 --> EKSNode2
+    NAT3 --> EKSNode3
+
+    EKSNode1 --> ControlPlane
+    EKSNode2 --> ControlPlane
+    EKSNode3 --> ControlPlane
+
+    ControlPlane --> SG1
+    EKSNode1 --> SG2
+    EKSNode2 --> SG2
+    EKSNode3 --> SG2
+    ALB --> SG3
+
+    ClusterRole --> ControlPlane
+    NodeRole --> EKSNode1
+    NodeRole --> EKSNode2
+    NodeRole --> EKSNode3
+
+    ControlPlane --> CloudWatch
+    EKSNode1 --> CloudWatch
+    EKSNode2 --> CloudWatch
+    EKSNode3 --> CloudWatch
+
+    style VPC fill:#e1f5ff
+    style ControlPlane fill:#ff9999
+    style Security fill:#ffcc99
+    style IAM fill:#99ff99
+    style AWS fill:#ffff99
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+
